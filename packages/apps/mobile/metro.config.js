@@ -1,31 +1,25 @@
-/* eslint-env node */
-// Learn more https://docs.expo.io/guides/customizing-metro
-const { getDefaultConfig } = require("expo/metro-config")
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const path = require('path');
 
-/** @type {import('expo/metro-config').MetroConfig} */
-const config = getDefaultConfig(__dirname)
+/**
+ * Metro configuration
+ * https://reactnative.dev/docs/metro
+ *
+ * @type {import('@react-native/metro-config').MetroConfig}
+ */
 
-config.transformer.getTransformOptions = async () => ({
-  transform: {
-    // Inline requires are very useful for deferring loading of large dependencies/components.
-    // For example, we use it in app.tsx to conditionally load Reactotron.
-    // However, this comes with some gotchas.
-    // Read more here: https://reactnative.dev/docs/optimizing-javascript-loading
-    // And here: https://github.com/expo/expo/issues/27279#issuecomment-1971610698
-    inlineRequires: true,
+// 找到 monorepo 根目录
+const projectRoot = __dirname;
+const workspaceRoot = path.resolve(projectRoot, '../../..');
+
+const config = {
+  watchFolders: [workspaceRoot],
+  resolver: {
+    nodeModulesPaths: [
+      path.resolve(projectRoot, 'node_modules'),
+      path.resolve(workspaceRoot, 'node_modules'),
+    ],
   },
-})
+};
 
-// This is a temporary fix that helps fixing an issue with axios/apisauce.
-// See the following issues in Github for more details:
-// https://github.com/infinitered/apisauce/issues/331
-// https://github.com/axios/axios/issues/6899
-// The solution was taken from the following issue:
-// https://github.com/facebook/metro/issues/1272
-config.resolver.unstable_conditionNames = ["require", "default", "browser"]
-
-// This helps support certain popular third-party libraries
-// such as Firebase that use the extension cjs.
-config.resolver.sourceExts.push("cjs")
-
-module.exports = config
+module.exports = mergeConfig(getDefaultConfig(__dirname), config);
