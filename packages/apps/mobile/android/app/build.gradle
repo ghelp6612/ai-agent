@@ -2,11 +2,21 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
+def monorepoRoot = file("../../../../../") // android/app -> ... -> ai-agent/
+
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
 react {
+    // packages/apps/mobile 是 RN 工程根（package.json 所在）
+    root = file("../..")
+
+    // monorepo 根 node_modules（pnpm hoist）
+    reactNativeDir = new File(monorepoRoot, "node_modules/react-native")
+    codegenDir     = new File(monorepoRoot, "node_modules/@react-native/codegen")
+    cliFile        = new File(monorepoRoot, "node_modules/react-native/cli.js")
     /* Folders */
     //   The root of your project, i.e. where "package.json" lives. Default is '../..'
     // root = file("../../")
